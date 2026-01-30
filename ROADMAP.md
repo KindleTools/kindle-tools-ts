@@ -23,11 +23,9 @@
 
 Mejoras identificadas que podrían implementarse si hay demanda o necesidad.
 
-### Control Granular de Metadatos (CSV/JSON)
+### ~~Control Granular de Metadatos (CSV/JSON)~~
 
-**Problema:** Actualmente el usuario solo puede elegir `includeRaw: true/false`, pero no tiene control fino sobre qué campos incluir en el export.
-
-**Propuesta:**
+> **Estado:** ✅ Implementado en v1.5 — Añadida opción `fields` a `ExporterOptionsSchema` para seleccionar campos específicos en exports CSV/JSON.
 
 ```typescript
 const exporter = new CsvExporter();
@@ -35,10 +33,6 @@ await exporter.export(clippings, {
   fields: ['title', 'author', 'content', 'date'],  // Solo estos campos
 });
 ```
-
-**Beneficio:** El usuario decide exactamente qué datos exportar.
-**Esfuerzo:** ~2 horas.
-**Archivos:** `exporters/core/types.ts`, `csv.exporter.ts`, `json.exporter.ts`
 
 ---
 
@@ -48,28 +42,9 @@ await exporter.export(clippings, {
 
 ---
 
-### Estadísticas Avanzadas
+### ~~Estadísticas Avanzadas~~
 
-**Problema:** Sería útil tener estadísticas más detalladas para dashboards.
-
-**Propuesta:**
-
-```typescript
-export function getStatistics(clippings: Clipping[]): Statistics {
-  return {
-    total: clippings.length,
-    byType: { highlights, notes, bookmarks },
-    byBook: Map<string, number>,
-    byAuthor: Map<string, number>,
-    dateRange: { earliest, latest },
-    wordStats: { total, average, longest }
-  };
-}
-```
-
-**Beneficio:** Dashboard con métricas ricas.
-**Esfuerzo:** ~2-3 horas.
-**Archivos:** Nuevo `core/statistics.ts`
+> **Estado:** ✅ Ya implementado — `calculateStats()` en `domain/analytics/stats.ts` proporciona métricas completas: totales por tipo, lista de libros con stats, dateRange, wordStats, y más.
 
 ---
 

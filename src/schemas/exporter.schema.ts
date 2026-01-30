@@ -78,6 +78,34 @@ export const CustomTemplatesSchema = z.object({
 });
 
 // =============================================================================
+// Exportable Fields Schema
+// =============================================================================
+
+/**
+ * Fields that can be included in CSV/JSON exports.
+ * Users can specify a subset of these to control export output.
+ */
+export const ExportableFieldSchema = z.enum([
+  "id",
+  "title",
+  "author",
+  "type",
+  "page",
+  "location",
+  "date",
+  "content",
+  "wordCount",
+  "tags",
+  "note",
+  "isEmpty",
+]);
+
+/**
+ * Inferred ExportableField type.
+ */
+export type ExportableField = z.infer<typeof ExportableFieldSchema>;
+
+// =============================================================================
 // Exporter Options Schema
 // =============================================================================
 
@@ -106,6 +134,14 @@ export const ExporterOptionsSchema = z
       .boolean()
       .default(true)
       .describe("Include extracted tags in clipping output"),
+
+    // Field selection (for CSV/JSON exports)
+    fields: z
+      .array(ExportableFieldSchema)
+      .optional()
+      .describe(
+        "Specific fields to include in CSV/JSON exports. If not specified, includes all fields.",
+      ),
 
     // Templates
     templatePreset: TemplatePresetSchema.optional().describe("Predefined template style"),

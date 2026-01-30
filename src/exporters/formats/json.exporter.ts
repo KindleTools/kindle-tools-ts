@@ -8,7 +8,7 @@ import type { Clipping } from "#app-types/clipping.js";
 import { groupByBook } from "#domain/analytics/stats.js";
 import type { ExportResult } from "#exporters/core/types.js";
 import { BaseExporter } from "#exporters/shared/base-exporter.js";
-import type { ExporterOptionsParsed } from "#schemas/exporter.schema.js";
+import type { ExportableField, ExporterOptionsParsed } from "#schemas/exporter.schema.js";
 
 /**
  * Export clippings to JSON format.
@@ -36,7 +36,7 @@ export class JsonExporter extends BaseExporter {
     if (options.groupByBook) {
       // Group by book
       const grouped = groupByBook(clippings);
-      const books: Record<string, Clipping[]> = {};
+      const books: Record<string, unknown[]> = {};
 
       for (const [title, bookClippings] of grouped) {
         books[title] = this.prepareClippings(bookClippings, options);
@@ -60,13 +60,19 @@ export class JsonExporter extends BaseExporter {
   }
 
   /**
-   * Prepare clippings for export (remove raw fields if requested, ensure tags field).
+   * Prepare clippings for export (filter fields, remove raw fields if requested).
    */
-  private prepareClippings(clippings: Clipping[], options: ExporterOptionsParsed): Clipping[] {
+  private prepareClippings(clippings: Clipping[], options: ExporterOptionsParsed): unknown[] {
     const includeClippingTags = options.includeClippingTags;
+    const fieldsToInclude = options.fields as ExportableField[] | undefined;
 
     return clippings.map((c) => {
-      // Start with the clipping, optionally removing raw fields
+      // If specific fields are requested, create a filtered object
+      if (fieldsToInclude && fieldsToInclude.length > 0) {
+        return this.pickFields(c, fieldsToInclude, includeClippingTags);
+      }
+
+      // Otherwise, use default behavior (all fields with optional raw removal)
       let prepared: Clipping;
       if (options.includeRaw) {
         prepared = { ...c };
@@ -87,5 +93,59 @@ export class JsonExporter extends BaseExporter {
 
       return prepared;
     });
+  }
+
+  /**
+   * Pick only the specified fields from a clipping.
+   */
+  private pickFields(
+    clipping: Clipping,
+    fields: ExportableField[],
+    includeClippingTags: boolean,
+  ): Record<string, unknown> {
+    const result: Record<string, unknown> = {};
+
+    for (const field of fields) {
+      switch (field) {
+        case "id":
+          result["id"] = clipping.id;
+          break;
+        case "title":
+          result["title"] = clipping.title;
+          break;
+        case "author":
+          result["author"] = clipping.author || this.DEFAULT_UNKNOWN_AUTHOR;
+          break;
+        case "type":
+          result["type"] = clipping.type;
+          break;
+        case "page":
+          result["page"] = clipping.page ?? null;
+          break;
+        case "location":
+          result["location"] = clipping.location;
+          break;
+        case "date":
+          result["date"] = clipping.date?.toISOString() ?? null;
+          break;
+        case "content":
+          result["content"] = clipping.content;
+          break;
+        case "wordCount":
+          result["wordCount"] = clipping.wordCount;
+          break;
+        case "tags":
+          result["tags"] = includeClippingTags ? (clipping.tags ?? []) : [];
+          break;
+        case "note":
+          result["note"] = clipping.note ?? null;
+          break;
+        case "isEmpty":
+          result["isEmpty"] = clipping.isEmpty;
+          break;
+      }
+    }
+
+    return result;
   }
 }
