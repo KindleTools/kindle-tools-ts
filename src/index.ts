@@ -196,6 +196,7 @@ export {
   getAvailablePresets,
   getTemplatePreset,
 } from "./templates/presets.js";
+export { type ExportTemplate, exportWithTemplate } from "./templates/simple-exporter.js";
 export type {
   BookContext,
   ClippingContext,

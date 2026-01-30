@@ -734,6 +734,41 @@ exporter.export(clippings, {
 });
 ```
 
+#### Simple Callback Templates
+
+For users who prefer JavaScript callbacks over Handlebars:
+
+```typescript
+import { exportWithTemplate } from 'kindle-tools-ts';
+
+// Default output
+const output = exportWithTemplate(clippings);
+
+// Custom formatting
+const output = exportWithTemplate(clippings, {
+  header: '# My Highlights\n\n',
+  footer: '\n---\nGenerated with kindle-tools-ts',
+  clippingFormat: (c) => `> ${c.content}\n— p.${c.page}\n`,
+  bookHeaderFormat: (title, author, count) => `## ${title} (${count})\n`,
+  bookSeparator: '\n---\n\n',
+  groupByBook: true,
+  filter: (c) => c.type === 'highlight',
+});
+```
+
+**ExportTemplate Options:**
+
+| Option | Type | Description |
+|--------|------|-------------|
+| `header` | `string` | Text prepended to output |
+| `footer` | `string` | Text appended to output |
+| `clippingFormat` | `(Clipping) => string` | Custom clipping formatter |
+| `bookHeaderFormat` | `(title, author, count) => string` | Custom book header |
+| `bookSeparator` | `string` | Separator between books |
+| `clippingSeparator` | `string` | Separator between clippings |
+| `groupByBook` | `boolean` | Group by book (default: true) |
+| `filter` | `(Clipping) => boolean` | Filter clippings |
+
 **Template Variables:**
 
 | Variable | Description |

@@ -64,30 +64,19 @@ const deduped = deduplicateClippings(clippings, 'content');
 
 ---
 
-### Templates Personalizables Completos
+### ~~Templates Personalizables Completos~~
 
-**Problema:** Los templates de Handlebars son fijos. Sería útil poder personalizar completamente.
-
-**Propuesta:**
+> **Estado:** ✅ Implementado en v1.6 — Añadida `exportWithTemplate()` como API simplificada callback-based.
 
 ```typescript
-export interface ExportTemplate {
-  header?: string;
-  footer?: string;
-  clippingFormat?: (clipping: Clipping) => string;
-  bookSeparator?: string;
-  dateFormat?: string;
-}
+import { exportWithTemplate } from 'kindle-tools-ts';
 
-export function exportWithTemplate(
-  clippings: Clipping[],
-  template: ExportTemplate
-): string
+const output = exportWithTemplate(clippings, {
+  header: '# My Highlights\n\n',
+  clippingFormat: (c) => `> ${c.content}\n— p.${c.page}\n`,
+  bookSeparator: '\n---\n',
+});
 ```
-
-**Beneficio:** Exportación totalmente personalizable.
-**Esfuerzo:** ~3-4 horas.
-**Archivos:** `exporters/core/template-engine.ts`
 
 ---
 
