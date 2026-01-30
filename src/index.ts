@@ -27,6 +27,13 @@ export { detectAuthorVariants } from "./core/processing/author-normalizer.js";
 export type { ProcessResult } from "./core/processor.js";
 export { processClippings } from "./core/processor.js";
 export type {
+  BatchValidationResult,
+  ValidationError,
+  ValidationResult,
+  ValidationWarning,
+} from "./core/validation.js";
+export { validateClipping, validateClippings } from "./core/validation.js";
+export type {
   AuthorCase,
   ExportedFile,
   Exporter,

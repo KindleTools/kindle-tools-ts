@@ -444,8 +444,47 @@ interface ProcessResult {
   fuzzyDuplicatesFlagged: number;  // Flagged as fuzzy duplicates
   tagsExtracted: number;           // Clippings with tags extracted
   notesConsumed: number;           // Notes removed by mergedOutput
+  authorsNormalized: number;       // Author names unified (new)
   report?: ProcessingReport;       // Detailed report (when generateReport: true)
 }
+```
+
+### Author Normalization
+
+Unify author name variants ("J.K. Rowling" vs "Rowling, J.K."):
+
+```typescript
+import { processClippings, detectAuthorVariants } from 'kindle-tools-ts';
+
+// Option 1: Automatic normalization in processing
+const result = processClippings(clippings, {
+  normalizeAuthors: true,  // default: false
+});
+console.log(`Authors normalized: ${result.authorsNormalized}`);
+
+// Option 2: Preview for GUI (before applying)
+const groups = detectAuthorVariants(clippings);
+// [{ canonical: "J.K. Rowling", variants: ["Rowling, J.K."], clippingCount: 15 }]
+```
+
+### Clipping Validation
+
+Validate individual clippings for GUI inline errors:
+
+```typescript
+import { validateClipping, validateClippings } from 'kindle-tools-ts';
+
+// Validate single clipping
+const result = validateClipping(clipping);
+if (!result.valid) {
+  result.errors.forEach(e => console.error(`${e.field}: ${e.message}`));
+}
+result.warnings.forEach(w => console.warn(`${w.field}: ${w.message}`));
+
+// Batch validation
+const batch = validateClippings(clippings);
+console.log(`${batch.validCount}/${batch.total} valid`);
+console.log(`${batch.errorCount} with errors`);
 ```
 
 ### Batch Processing

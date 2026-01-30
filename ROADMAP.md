@@ -96,6 +96,31 @@ const groups = detectAuthorVariants(clippings);
 
 ---
 
+### Validación de Clippings
+
+**Estado:** ✅ Implementado
+
+Validación detallada de clippings individuales para mostrar errores y warnings inline en GUIs:
+
+```typescript
+import { validateClipping, validateClippings } from 'kindle-tools-ts';
+
+// Validar un solo clipping
+const result = validateClipping(clipping);
+if (!result.valid) {
+  result.errors.forEach(e => console.error(`${e.field}: ${e.message}`));
+}
+result.warnings.forEach(w => console.warn(`${w.field}: ${w.message}`));
+
+// Validación por lotes
+const batch = validateClippings(clippings);
+console.log(`${batch.validCount}/${batch.total} válidos`);
+```
+
+**Archivos:** `core/validation.ts`
+
+---
+
 ## Mejoras Potenciales
 
 Mejoras identificadas que podrían implementarse si hay demanda o necesidad.
@@ -155,40 +180,9 @@ export interface ExportOptions {
 
 ---
 
-### Validación de Datos con Detalle
+### ~~Validación de Datos con Detalle~~
 
-**Problema:** No hay forma de validar clippings individuales para mostrar errores al usuario en GUI.
-
-**Propuesta:**
-
-```typescript
-interface ValidationResult {
-  valid: boolean;
-  errors: ValidationError[];
-  warnings: ValidationWarning[];
-}
-
-export function validateClipping(clipping: Clipping): ValidationResult {
-  const errors: ValidationError[] = [];
-  const warnings: ValidationWarning[] = [];
-  
-  if (!clipping.book) {
-    errors.push({ field: 'book', message: 'Book title is required' });
-  }
-  if (!clipping.content && clipping.type !== 'bookmark') {
-    errors.push({ field: 'content', message: 'Content is required' });
-  }
-  if (clipping.wordCount && clipping.wordCount < 5) {
-    warnings.push({ field: 'content', message: 'Content is very short' });
-  }
-  
-  return { valid: errors.length === 0, errors, warnings };
-}
-```
-
-**Beneficio:** Mostrar errores de validación inline en tablas editables.
-**Esfuerzo:** ~2 horas.
-**Archivos:** Nuevo `core/validation.ts`
+> **Estado:** ✅ Implementado en v1.3 — Ver sección [Mejoras Implementadas](#-mejoras-implementadas-v13)
 
 ---
 
