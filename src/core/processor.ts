@@ -16,6 +16,7 @@ import type { Clipping } from "#app-types/clipping.js";
 import type { ProcessOptions } from "#app-types/config.js";
 import type { ProcessingReport } from "#app-types/report.js";
 import { logInfo } from "#errors";
+import { normalizeClippingAuthors } from "./processing/author-normalizer.js";
 import { removeDuplicates } from "./processing/deduplicator.js";
 import { filterClippings, filterToHighlightsOnly } from "./processing/filter.js";
 import { linkNotesToHighlights } from "./processing/linker.js";
@@ -66,6 +67,9 @@ export interface ProcessResult {
 
   /** Number of linked notes consumed (removed when mergedOutput is enabled) */
   notesConsumed: number;
+
+  /** Number of author names normalized to canonical form */
+  authorsNormalized: number;
 
   /** Detailed report of processing operations (when generateReport is true) */
   report?: ProcessingReport;
@@ -118,6 +122,7 @@ export function processClippings(clippings: Clipping[], options?: ProcessOptions
   let tagsExtracted = 0;
   let filteredForHighlightsOnly = 0;
   let notesConsumed = 0;
+  let authorsNormalized = 0;
 
   // Initialize report if requested
   const generateReport = options?.generateReport ?? false;
@@ -138,6 +143,13 @@ export function processClippings(clippings: Clipping[], options?: ProcessOptions
   const originalCount = result.length;
   result = result.filter((c) => !c.isEmpty || c.type === "bookmark");
   emptyRemoved = originalCount - result.length;
+
+  // Step 1.5: Normalize author names (optional, default: false)
+  if (options?.normalizeAuthors) {
+    const normalizeResult = normalizeClippingAuthors(result);
+    result = normalizeResult.clippings;
+    authorsNormalized = normalizeResult.normalizedCount;
+  }
 
   // Step 2: Remove duplicates (default: true)
   if (options?.removeDuplicates !== false) {
@@ -225,6 +237,7 @@ export function processClippings(clippings: Clipping[], options?: ProcessOptions
     tagsExtracted,
     filteredForHighlightsOnly,
     notesConsumed,
+    authorsNormalized,
     ...(generateReport && { report }),
   };
 

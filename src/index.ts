@@ -22,6 +22,8 @@ export { DEFAULTS, LOCATION_CONSTANTS } from "./config/index.js";
 export type { BatchOptions, BatchResult } from "./core/batch.js";
 export { parseClippingsBatch } from "./core/batch.js";
 export { previewProcessing } from "./core/preview.js";
+export type { AuthorVariantGroup } from "./core/processing/author-normalizer.js";
+export { detectAuthorVariants } from "./core/processing/author-normalizer.js";
 export type { ProcessResult } from "./core/processor.js";
 export { processClippings } from "./core/processor.js";
 export type {

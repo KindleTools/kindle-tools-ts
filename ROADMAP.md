@@ -17,36 +17,6 @@
 
 ---
 
-## 📊 Análisis Comparativo (Enero 2026)
-
-Comparación con las alternativas más populares del ecosistema npm:
-
-| Feature | kindle-tools-ts | kindle-clippings-parser | kindle-notes |
-|---------|-----------------|------------------------|--------------|
-| Idiomas soportados | **11** | ~5 | English only |
-| Smart merge (overlapping) | ✅ Jaccard | ❌ | ❌ |
-| Note-to-highlight linking | ✅ 2-phase algorithm | ❌ | ❌ |
-| Formatos de exportación | **6** (JSON, CSV, MD, Obsidian, Joplin, HTML) | JSON only | JSON only |
-| Preview/Dry-run mode | ✅ | ❌ | ❌ |
-| Batch processing + progress | ✅ | ❌ | ❌ |
-| Detailed execution reports | ✅ | ❌ | ❌ |
-| Zod schemas exportados | ✅ | ❌ | ❌ |
-| Dependency injection | ✅ Logger + FileSystem | ❌ | ❌ |
-| CSV injection protection | ✅ OWASP | ❌ | ❌ |
-
-### Cumplimiento de Best Practices 2024/2025
-
-| Práctica | Estado | Notas |
-|----------|--------|-------|
-| Dual ESM + CJS exports | ✅ | Via `exports` field en package.json |
-| TypeScript strict mode | ✅ | Configuración estricta |
-| Zod validation | ✅ | Schemas públicos para validación externa |
-| Deduplicación determinística | ✅ | SHA-256 hash para IDs idempotentes |
-| BOM handling | ✅ | Crítico para archivos Windows |
-| Tree-shakeable | ✅ | Barrel exports por módulo |
-
----
-
 ## ✅ Mejoras Implementadas (v1.3)
 
 ### Preview Mode / Dry Run (GUI Support)
@@ -102,31 +72,37 @@ console.log(result.report?.merges);      // MergeEvent[]
 
 ---
 
+### Normalización de Autores
+
+**Estado:** ✅ Implementado
+
+Unifica variantes de nombres de autor ("J.K. Rowling", "Rowling, J.K.", "JK Rowling") bajo la forma canónica más frecuente:
+
+```typescript
+import { processClippings, detectAuthorVariants } from 'kindle-tools-ts';
+
+// Opción 1: Normalización automática en el procesamiento
+const result = processClippings(clippings, {
+  normalizeAuthors: true,  // Unifica variantes
+});
+console.log(`Autores normalizados: ${result.authorsNormalized}`);
+
+// Opción 2: Preview para GUI (antes de aplicar)
+const groups = detectAuthorVariants(clippings);
+// [{ canonical: "J.K. Rowling", variants: ["Rowling, J.K."], clippingCount: 15 }]
+```
+
+**Archivos:** `core/processing/author-normalizer.ts`, `processor.ts`
+
+---
+
 ## Mejoras Potenciales
 
 Mejoras identificadas que podrían implementarse si hay demanda o necesidad.
 
-### Normalización de Autores
+### ~~Normalización de Autores~~
 
-**Problema:** El mismo autor puede aparecer como "J.K. Rowling", "Rowling, J.K.", "JK Rowling" creando libros "duplicados" en la vista.
-
-**Estado actual:** Existe `author-normalizer.ts` con `areSameAuthor()` pero NO está integrado en el procesamiento.
-
-**Propuesta:** Añadir paso opcional de normalización:
-
-```typescript
-processClippings(clippings, {
-  normalizeAuthors: true,  // Unifica variantes de autor
-});
-
-// O para GUI, preview de sugerencias:
-const authorGroups = detectAuthorVariants(clippings);
-// [{ canonical: "J.K. Rowling", variants: ["Rowling, J.K.", "JK Rowling"], count: 15 }]
-```
-
-**Beneficio:** Vista más limpia agrupando por autor real.
-**Esfuerzo:** ~2-3 horas.
-**Archivos:** `core/processing/author-normalizer.ts` (nuevo), `processor.ts`
+> **Estado:** ✅ Implementado en v1.3 — Ver sección [Mejoras Implementadas](#-mejoras-implementadas-v13)
 
 ---
 
@@ -376,4 +352,4 @@ Criterios para evaluar nuevas propuestas:
 
 ---
 
-*Actualizado: 2026-01-30*
+*Actualizado: 2026-01-20*

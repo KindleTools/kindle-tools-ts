@@ -162,6 +162,10 @@ export const ParseOptionsSchema = z.object({
     .boolean()
     .default(false)
     .describe("Also remove unlinked notes (requires mergedOutput)"),
+  normalizeAuthors: z.coerce
+    .boolean()
+    .default(false)
+    .describe("Normalize author name variants to canonical form"),
 
   // Normalization
   normalizeUnicode: z.coerce.boolean().default(true).describe("Apply Unicode NFC normalization"),
