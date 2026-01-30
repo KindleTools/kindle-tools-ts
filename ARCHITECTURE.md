@@ -415,6 +415,21 @@ interface ProcessResult {
   tagsExtracted: number;           // Count with tags extracted
   filteredForHighlightsOnly: number; // Count removed by highlightsOnly
   notesConsumed: number;           // Count of notes removed by mergedOutput
+  report?: ProcessingReport;       // Detailed report (when generateReport: true)
+}
+```
+
+### ProcessingPreview Interface
+
+Returned by `previewProcessing()`:
+
+```typescript
+interface ProcessingPreview {
+  duplicates: DuplicateGroup[];    // Duplicates that would be removed
+  merges: MergeEvent[];            // Highlights that would be merged
+  noteLinks: NoteLinkPreview[];    // Notes that would be linked
+  suspicious: SuspiciousPreview[]; // Suspicious highlights
+  orphanNotes: Clipping[];         // Notes without highlight
 }
 ```
 
@@ -463,6 +478,8 @@ interface BookStats {
 | File | Exports | Description |
 |------|---------|-------------|
 | `processor.ts` | `processClippings()`, `ProcessResult` | Main processing orchestrator |
+| `preview.ts` | `previewProcessing()`, `ProcessingPreview` | Preview mode for GUIs |
+| `batch.ts` | `parseClippingsBatch()`, `BatchOptions` | Batch processing with progress |
 | `limits.ts` | System limit constants | File size limits, filename constraints |
 | `processing/deduplicator.ts` | `removeDuplicates()`, `mergeTags()` | Exact duplicate removal |
 | `processing/filter.ts` | `filterClippings()`, `filterToHighlightsOnly()` | Type/book/length filtering |

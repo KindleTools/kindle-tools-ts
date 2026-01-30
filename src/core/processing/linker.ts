@@ -1,4 +1,5 @@
 import type { Clipping } from "#app-types/clipping.js";
+import type { LinkConfidence, NoteLinkPreview } from "#app-types/preview.js";
 import { groupByBook } from "#domain/analytics/stats.js";
 
 const MAX_DISTANCE = 10;
@@ -35,11 +36,16 @@ function isNoteWithinHighlightRange(highlight: Clipping, noteLocation: number): 
  * with the closest location (within 10 positions).
  *
  * @param clippings - Clippings to link
+ * @param generateReport - Whether to generate link events for preview
  * @returns Linked clippings and count linked
  */
-export function linkNotesToHighlights(clippings: Clipping[]): {
+export function linkNotesToHighlights(
+  clippings: Clipping[],
+  generateReport = false,
+): {
   clippings: Clipping[];
   linkedCount: number;
+  linkEvents?: NoteLinkPreview[];
 } {
   const notes = clippings.filter((c) => c.type === "note");
   const highlights = clippings.filter((c) => c.type === "highlight");
@@ -47,6 +53,7 @@ export function linkNotesToHighlights(clippings: Clipping[]): {
 
   const bookGroups = groupByBook(highlights);
   let linkedCount = 0;
+  const linkEvents: NoteLinkPreview[] = [];
 
   // Create map of linked notes by ID for quick lookup
   const linkedNoteIds = new Set<string>();
@@ -61,6 +68,8 @@ export function linkNotesToHighlights(clippings: Clipping[]): {
 
     const noteLocation = note.location.start;
     let bestMatch: Clipping | null = null;
+    let confidence: LinkConfidence = "range";
+    let matchDistance: number | undefined;
 
     // Phase 1: Try range coverage first (more accurate)
     // Find highlight whose range contains the note's location
@@ -74,6 +83,7 @@ export function linkNotesToHighlights(clippings: Clipping[]): {
             Math.abs(bestMatch.location.start - noteLocation)
         ) {
           bestMatch = highlight;
+          confidence = "range";
         }
       }
     }
@@ -87,6 +97,8 @@ export function linkNotesToHighlights(clippings: Clipping[]): {
         if (distance < bestDistance && distance <= MAX_DISTANCE) {
           bestDistance = distance;
           bestMatch = highlight;
+          confidence = "proximity";
+          matchDistance = distance;
         }
       }
     }
@@ -98,6 +110,16 @@ export function linkNotesToHighlights(clippings: Clipping[]): {
       bestMatch.note = note.content;
       linkedNoteIds.add(note.id);
       linkedCount++;
+
+      // Track for report if enabled
+      if (generateReport) {
+        linkEvents.push({
+          highlight: bestMatch,
+          note,
+          confidence,
+          ...(matchDistance !== undefined && { distance: matchDistance }),
+        });
+      }
     }
   }
 
@@ -105,5 +127,6 @@ export function linkNotesToHighlights(clippings: Clipping[]): {
   return {
     clippings: [...highlights, ...notes, ...others],
     linkedCount,
+    ...(generateReport && { linkEvents }),
   };
 }

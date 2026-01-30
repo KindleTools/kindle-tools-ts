@@ -14,6 +14,7 @@
 
 import type { Clipping } from "#app-types/clipping.js";
 import type { ProcessOptions } from "#app-types/config.js";
+import type { ProcessingReport } from "#app-types/report.js";
 import { logInfo } from "#errors";
 import { removeDuplicates } from "./processing/deduplicator.js";
 import { filterClippings, filterToHighlightsOnly } from "./processing/filter.js";
@@ -65,6 +66,9 @@ export interface ProcessResult {
 
   /** Number of linked notes consumed (removed when mergedOutput is enabled) */
   notesConsumed: number;
+
+  /** Detailed report of processing operations (when generateReport is true) */
+  report?: ProcessingReport;
 }
 
 /**
@@ -115,6 +119,13 @@ export function processClippings(clippings: Clipping[], options?: ProcessOptions
   let filteredForHighlightsOnly = 0;
   let notesConsumed = 0;
 
+  // Initialize report if requested
+  const generateReport = options?.generateReport ?? false;
+  const report: ProcessingReport = {
+    duplicates: [],
+    merges: [],
+  };
+
   // Step 0: Apply basic filtering (type, length, books)
   if (options) {
     const filterResult = filterClippings(result, options);
@@ -130,16 +141,22 @@ export function processClippings(clippings: Clipping[], options?: ProcessOptions
 
   // Step 2: Remove duplicates (default: true)
   if (options?.removeDuplicates !== false) {
-    const dedupeResult = removeDuplicates(result);
+    const dedupeResult = removeDuplicates(result, true, generateReport);
     result = dedupeResult.clippings;
     duplicatesRemoved = dedupeResult.removedCount;
+    if (generateReport && dedupeResult.duplicateGroups) {
+      report.duplicates = dedupeResult.duplicateGroups;
+    }
   }
 
   // Step 3: Smart merge overlapping highlights (default: true)
   if (options?.mergeOverlapping !== false) {
-    const mergeResult = smartMergeHighlights(result);
+    const mergeResult = smartMergeHighlights(result, true, generateReport);
     result = mergeResult.clippings;
     mergedHighlights = mergeResult.mergedCount;
+    if (generateReport && mergeResult.mergeEvents) {
+      report.merges = mergeResult.mergeEvents;
+    }
   }
 
   // Step 4: Link notes to highlights (default: true)
@@ -208,6 +225,7 @@ export function processClippings(clippings: Clipping[], options?: ProcessOptions
     tagsExtracted,
     filteredForHighlightsOnly,
     notesConsumed,
+    ...(generateReport && { report }),
   };
 
   logInfo("Processing clippings completed", {

@@ -19,6 +19,9 @@
 
 // Config constants
 export { DEFAULTS, LOCATION_CONSTANTS } from "./config/index.js";
+export type { BatchOptions, BatchResult } from "./core/batch.js";
+export { parseClippingsBatch } from "./core/batch.js";
+export { previewProcessing } from "./core/preview.js";
 export type { ProcessResult } from "./core/processor.js";
 export { processClippings } from "./core/processor.js";
 export type {
@@ -39,7 +42,6 @@ export {
   MarkdownExporter,
   ObsidianExporter,
 } from "./exporters/index.js";
-
 // Txt Importer Core (Direct access)
 export { detectLanguage } from "./importers/formats/txt/language-detector.js";
 export { parse, parseString } from "./importers/formats/txt/parser.js";
@@ -86,7 +88,6 @@ export {
   safeParseParseOptions,
   TagCaseSchema,
 } from "./schemas/config.schema.js";
-
 export {
   AuthorCaseSchema,
   ExporterOptionsSchema,
@@ -95,7 +96,6 @@ export {
   safeParseExporterOptions,
   TemplatePresetSchema,
 } from "./schemas/exporter.schema.js";
-
 // Legacy Types (from ./types/ for backward compatibility)
 export type {
   Clipping,
@@ -104,6 +104,13 @@ export type {
 } from "./types/clipping.js";
 export type { ParseOptions, ParseResult, ProcessOptions, TagCase } from "./types/config.js";
 export type { SupportedLanguage } from "./types/language.js";
+export type {
+  LinkConfidence,
+  NoteLinkPreview,
+  ProcessingPreview,
+  SuspiciousPreview,
+} from "./types/preview.js";
+export type { DuplicateGroup, MergeEvent, ProcessingReport } from "./types/report.js";
 
 // =============================================================================
 // Utilities Namespace (Optional usage)

@@ -1,4 +1,5 @@
 import type { Clipping } from "#app-types/clipping.js";
+import type { MergeEvent } from "#app-types/report.js";
 import { groupByBook } from "#domain/analytics/stats.js";
 
 /**
@@ -108,14 +109,17 @@ function mergeClippings(a: Clipping, b: Clipping): Clipping {
  *
  * @param clippings - Clippings to merge
  * @param merge - Whether to merge (true) or just flag (false)
+ * @param generateReport - Whether to generate detailed merge events report
  * @returns Merged (or flagged) clippings and count merged
  */
 export function smartMergeHighlights(
   clippings: Clipping[],
   merge = true,
+  generateReport = false,
 ): {
   clippings: Clipping[];
   mergedCount: number;
+  mergeEvents?: MergeEvent[];
 } {
   const highlights = clippings.filter((c) => c.type === "highlight");
   const others = clippings.filter((c) => c.type !== "highlight");
@@ -123,6 +127,7 @@ export function smartMergeHighlights(
   const bookGroups = groupByBook(highlights);
   const mergedHighlights: Clipping[] = [];
   let mergedCount = 0;
+  const mergeEvents: MergeEvent[] = [];
 
   for (const [, bookClippings] of bookGroups) {
     // Sort by location start
@@ -140,9 +145,20 @@ export function smartMergeHighlights(
       // Check if clippings can be merged
       if (canMerge(current, clipping)) {
         if (merge) {
+          // Determine which one is absorbed (shorter content)
+          const absorbed = current.content.length >= clipping.content.length ? clipping : current;
+
           // Merge clipping into current
           current = mergeClippings(current, clipping);
           mergedCount++;
+
+          // Track for report if enabled
+          if (generateReport) {
+            mergeEvents.push({
+              result: current,
+              absorbed,
+            });
+          }
         } else {
           // Flagging Mode:
           // We identify which one would have been "absorbed" (the redundant one)
@@ -167,6 +183,14 @@ export function smartMergeHighlights(
 
           // The keeper becomes the new 'current' for the next iteration comparison
           current = keeper;
+
+          // Track for report if enabled
+          if (generateReport) {
+            mergeEvents.push({
+              result: keeper,
+              absorbed: redundant,
+            });
+          }
         }
       } else {
         // No overlap, push current and start new
@@ -186,5 +210,6 @@ export function smartMergeHighlights(
   return {
     clippings: [...mergedHighlights, ...others],
     mergedCount,
+    ...(generateReport && { mergeEvents }),
   };
 }

@@ -1,6 +1,8 @@
 import type { Clipping } from "#app-types/clipping.js";
+import type { SuspiciousPreview } from "#app-types/preview.js";
 import { groupByBook } from "#domain/analytics/stats.js";
 import { ANALYSIS_THRESHOLDS, SUSPICIOUS_HIGHLIGHT_THRESHOLDS } from "#domain/rules.js";
+import type { SuspiciousReason } from "#schemas/clipping.schema.js";
 import { jaccardSimilarity } from "#utils/text/similarity.js";
 
 /**
@@ -15,13 +17,19 @@ import { jaccardSimilarity } from "#utils/text/similarity.js";
  * - 'incomplete': Short + no proper ending punctuation
  *
  * @param clippings - Clippings to flag
+ * @param generateReport - Whether to generate suspicious details for preview
  * @returns Clippings with flags and count flagged
  */
-export function flagSuspiciousHighlights(clippings: Clipping[]): {
+export function flagSuspiciousHighlights(
+  clippings: Clipping[],
+  generateReport = false,
+): {
   clippings: Clipping[];
   flaggedCount: number;
+  suspiciousDetails?: SuspiciousPreview[];
 } {
   let flaggedCount = 0;
+  const suspiciousDetails: SuspiciousPreview[] = [];
 
   const result = clippings.map((clipping) => {
     // Only check highlights (notes and bookmarks are intentional)
@@ -35,10 +43,14 @@ export function flagSuspiciousHighlights(clippings: Clipping[]): {
     // Check for garbage (very short)
     if (length < SUSPICIOUS_HIGHLIGHT_THRESHOLDS.GARBAGE_LENGTH) {
       flaggedCount++;
+      const reason: SuspiciousReason = "too_short";
+      if (generateReport) {
+        suspiciousDetails.push({ clipping, reason });
+      }
       return {
         ...clipping,
         isSuspiciousHighlight: true,
-        suspiciousReason: "too_short" as const,
+        suspiciousReason: reason,
       };
     }
 
@@ -57,20 +69,28 @@ export function flagSuspiciousHighlights(clippings: Clipping[]): {
       firstChar === firstChar.toLowerCase()
     ) {
       flaggedCount++;
+      const reason: SuspiciousReason = "fragment";
+      if (generateReport) {
+        suspiciousDetails.push({ clipping, reason });
+      }
       return {
         ...clipping,
         isSuspiciousHighlight: true,
-        suspiciousReason: "fragment" as const,
+        suspiciousReason: reason,
       };
     }
 
     // Check for incomplete (no proper ending)
     if (!SUSPICIOUS_HIGHLIGHT_THRESHOLDS.VALID_ENDINGS.test(text)) {
       flaggedCount++;
+      const reason: SuspiciousReason = "incomplete";
+      if (generateReport) {
+        suspiciousDetails.push({ clipping, reason });
+      }
       return {
         ...clipping,
         isSuspiciousHighlight: true,
-        suspiciousReason: "incomplete" as const,
+        suspiciousReason: reason,
       };
     }
 
@@ -80,6 +100,7 @@ export function flagSuspiciousHighlights(clippings: Clipping[]): {
   return {
     clippings: result,
     flaggedCount,
+    ...(generateReport && { suspiciousDetails }),
   };
 }
 

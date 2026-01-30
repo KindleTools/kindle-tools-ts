@@ -444,7 +444,47 @@ interface ProcessResult {
   fuzzyDuplicatesFlagged: number;  // Flagged as fuzzy duplicates
   tagsExtracted: number;           // Clippings with tags extracted
   notesConsumed: number;           // Notes removed by mergedOutput
+  report?: ProcessingReport;       // Detailed report (when generateReport: true)
 }
+```
+
+### Batch Processing
+
+Process multiple files with progress callback:
+
+```typescript
+import { parseClippingsBatch } from 'kindle-tools-ts';
+
+const result = await parseClippingsBatch(fileContents, {
+  onProgress: (current, total) => {
+    console.log(`Processing ${current}/${total}`);
+  }
+});
+```
+
+### Preview Processing
+
+Preview what operations will be applied before executing:
+
+```typescript
+import { previewProcessing } from 'kindle-tools-ts';
+
+const preview = previewProcessing(clippings);
+console.log(`Duplicates to remove: ${preview.duplicates.length}`);
+console.log(`Highlights to merge: ${preview.merges.length}`);
+console.log(`Notes to link: ${preview.noteLinks.length}`);
+console.log(`Orphan notes: ${preview.orphanNotes.length}`);
+console.log(`Suspicious highlights: ${preview.suspicious.length}`);
+```
+
+### Detailed Execution Report
+
+Get detailed information about what was processed:
+
+```typescript
+const result = processClippings(clippings, { generateReport: true });
+console.log(result.report?.duplicates); // DuplicateGroup[]
+console.log(result.report?.merges);     // MergeEvent[]
 ```
 
 ### ExportResult

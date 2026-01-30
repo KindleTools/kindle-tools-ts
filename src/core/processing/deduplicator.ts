@@ -1,4 +1,5 @@
 import type { Clipping } from "#app-types/clipping.js";
+import type { DuplicateGroup } from "#app-types/report.js";
 import { generateDuplicateHash } from "#domain/core/identity.js";
 
 /**
@@ -44,17 +45,21 @@ export function mergeTags(target: Clipping, source: Clipping): Clipping {
  *
  * @param clippings - Clippings to deduplicate
  * @param remove - Whether to remove duplicates (true) or just flag them (false)
+ * @param generateReport - Whether to generate detailed duplicate groups report
  * @returns Deduplicated (or flagged) clippings and count affected
  */
 export function removeDuplicates(
   clippings: Clipping[],
   remove = true,
+  generateReport = false,
 ): {
   clippings: Clipping[];
   removedCount: number;
+  duplicateGroups?: DuplicateGroup[];
 } {
   const seen = new Map<string, Clipping>();
   const flaggedClippings: Clipping[] = [];
+  const duplicateGroups: DuplicateGroup[] = [];
 
   for (const clipping of clippings) {
     const hash = generateDuplicateHash(clipping.title, clipping.location.raw, clipping.content);
@@ -68,6 +73,16 @@ export function removeDuplicates(
         // But first, rescue any tags from the old one.
         const merged = mergeTags(clipping, existing);
         seen.set(hash, merged);
+
+        // Track for report if enabled
+        if (generateReport) {
+          duplicateGroups.push({
+            hash,
+            kept: merged,
+            discarded: existing,
+            reason: "exact",
+          });
+        }
       } else {
         // Flagging Mode:
         // We keep BOTH. The 'existing' one is the older duplicate, so we flag it.
@@ -86,6 +101,16 @@ export function removeDuplicates(
 
         // 3. Put the NEW one in 'seen' as the current "clean" version (candidate for future duplication)
         seen.set(hash, clipping);
+
+        // Track for report if enabled
+        if (generateReport) {
+          duplicateGroups.push({
+            hash,
+            kept: clipping,
+            discarded: flaggedExisting,
+            reason: "exact",
+          });
+        }
       }
     } else {
       // First time seeing this content
@@ -102,5 +127,6 @@ export function removeDuplicates(
   return {
     clippings: result,
     removedCount: clippings.length - seen.size,
+    ...(generateReport && { duplicateGroups }),
   };
 }

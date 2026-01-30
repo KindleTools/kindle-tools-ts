@@ -198,6 +198,12 @@ export const ParseOptionsSchema = z.object({
     .boolean()
     .default(false)
     .describe("Throw on parsing errors instead of collecting warnings"),
+
+  // Reporting
+  generateReport: z.coerce
+    .boolean()
+    .default(false)
+    .describe("Generate detailed execution report with duplicate/merge details"),
 });
 
 /**

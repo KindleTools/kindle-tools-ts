@@ -730,5 +730,130 @@ describe("processor", () => {
         expect(result.filteredForHighlightsOnly).toBe(2); // unlinked note + bookmark
       });
     });
+
+    describe("generateReport option", () => {
+      it("should not include report when generateReport is false", () => {
+        const clippings = [
+          createClipping({
+            title: "Book A",
+            content: "Same content",
+            location: { raw: "100", start: 100, end: null },
+          }),
+          createClipping({
+            title: "Book A",
+            content: "Same content",
+            location: { raw: "100", start: 100, end: null },
+          }),
+        ];
+
+        const result = processClippings(clippings, {
+          detectedLanguage: "en",
+          generateReport: false,
+        });
+
+        expect(result.report).toBeUndefined();
+        expect(result.duplicatesRemoved).toBe(1);
+      });
+
+      it("should include report with duplicates when generateReport is true", () => {
+        const clippings = [
+          createClipping({
+            id: "clip-1",
+            title: "Book A",
+            content: "Same content",
+            location: { raw: "100", start: 100, end: null },
+            blockIndex: 0,
+          }),
+          createClipping({
+            id: "clip-2",
+            title: "Book A",
+            content: "Same content",
+            location: { raw: "100", start: 100, end: null },
+            blockIndex: 1,
+          }),
+        ];
+
+        const result = processClippings(clippings, {
+          detectedLanguage: "en",
+          generateReport: true,
+        });
+
+        expect(result.report).toBeDefined();
+        expect(result.report?.duplicates.length).toBe(1);
+        expect(result.report?.duplicates[0]?.reason).toBe("exact");
+        expect(result.report?.duplicates[0]?.discarded.id).toBe("clip-1"); // First (older) is discarded
+      });
+
+      it("should include report with merges when generateReport is true", () => {
+        const clippings = [
+          createClipping({
+            id: "clip-1",
+            title: "Book A",
+            content: "Short text",
+            location: { raw: "100-110", start: 100, end: 110 },
+          }),
+          createClipping({
+            id: "clip-2",
+            title: "Book A",
+            content: "Short text extended with more content",
+            location: { raw: "100-130", start: 100, end: 130 },
+          }),
+        ];
+
+        const result = processClippings(clippings, {
+          detectedLanguage: "en",
+          generateReport: true,
+        });
+
+        expect(result.report).toBeDefined();
+        expect(result.report?.merges.length).toBe(1);
+        expect(result.report?.merges[0]?.absorbed.id).toBe("clip-1"); // Shorter one is absorbed
+        expect(result.report?.merges[0]?.result.content).toContain("extended");
+      });
+
+      it("should include both duplicates and merges in report", () => {
+        const clippings = [
+          // Duplicate pair
+          createClipping({
+            id: "dup-1",
+            title: "Book A",
+            content: "Duplicate content",
+            location: { raw: "50", start: 50, end: null },
+            blockIndex: 0,
+          }),
+          createClipping({
+            id: "dup-2",
+            title: "Book A",
+            content: "Duplicate content",
+            location: { raw: "50", start: 50, end: null },
+            blockIndex: 1,
+          }),
+          // Merge pair
+          createClipping({
+            id: "merge-1",
+            title: "Book B",
+            content: "Starting text",
+            location: { raw: "100-110", start: 100, end: 110 },
+            blockIndex: 2,
+          }),
+          createClipping({
+            id: "merge-2",
+            title: "Book B",
+            content: "Starting text with more words added",
+            location: { raw: "100-120", start: 100, end: 120 },
+            blockIndex: 3,
+          }),
+        ];
+
+        const result = processClippings(clippings, {
+          detectedLanguage: "en",
+          generateReport: true,
+        });
+
+        expect(result.report).toBeDefined();
+        expect(result.report?.duplicates.length).toBe(1);
+        expect(result.report?.merges.length).toBe(1);
+      });
+    });
   });
 });
