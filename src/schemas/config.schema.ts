@@ -61,6 +61,23 @@ export const ClippingTypeFilterSchema = z.enum(
 export type ClippingTypeFilter = z.infer<typeof ClippingTypeFilterSchema>;
 
 // =============================================================================
+// Encoding Schema
+// =============================================================================
+
+/**
+ * File encoding options.
+ * Common encodings supported when reading/writing files.
+ */
+export const EncodingSchema = z.enum(["utf-8", "utf-16", "latin1", "ascii"], {
+  message: "Encoding must be: utf-8, utf-16, latin1, or ascii",
+});
+
+/**
+ * Inferred Encoding type.
+ */
+export type Encoding = z.infer<typeof EncodingSchema>;
+
+// =============================================================================
 // Geographic Location Schema
 // =============================================================================
 

@@ -15,6 +15,9 @@ import type { ExporterOptionsParsed } from "#schemas/exporter.schema.js";
 export class CsvExporter extends BaseExporter {
   readonly name = "csv";
   readonly extension = ".csv";
+  readonly mimeType = "text/csv";
+  readonly isMultiFile = false;
+  readonly supportsArchive = false;
 
   /**
    * Export clippings to CSV.

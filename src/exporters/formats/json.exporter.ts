@@ -16,6 +16,9 @@ import type { ExporterOptionsParsed } from "#schemas/exporter.schema.js";
 export class JsonExporter extends BaseExporter {
   readonly name = "json";
   readonly extension = ".json";
+  readonly mimeType = "application/json";
+  readonly isMultiFile = false;
+  readonly supportsArchive = false;
 
   /**
    * Export clippings to JSON.

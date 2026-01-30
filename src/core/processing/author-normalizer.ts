@@ -82,7 +82,8 @@ export function detectAuthorVariants(
     if (variants.length > 1) {
       // Canonical is the most frequent variant
       variants.sort((a, b) => (authorCounts.get(b) || 0) - (authorCounts.get(a) || 0));
-      const canonical = variants[0];
+      // Safe: variants.length > 1 guarantees at least one element
+      const canonical = variants[0]!;
       const clippingCount = variants.reduce((sum, v) => sum + (authorCounts.get(v) || 0), 0);
 
       groups.push({

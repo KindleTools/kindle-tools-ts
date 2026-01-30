@@ -67,6 +67,9 @@ export interface MarkdownExporterOptions extends MultiFileExporterOptions {
 export class MarkdownExporter extends MultiFileExporter {
   readonly name = "markdown";
   readonly extension = ".md";
+  readonly mimeType = "text/markdown";
+  readonly isMultiFile = false;
+  readonly supportsArchive = false;
 
   /**
    * Export clippings to Markdown.

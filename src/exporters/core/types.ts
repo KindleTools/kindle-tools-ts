@@ -141,6 +141,15 @@ export interface Exporter {
   /** File extension for output */
   extension: string;
 
+  /** MIME type for HTTP Content-Type header (e.g., "application/json") */
+  mimeType?: string;
+
+  /** True if exporter produces multiple files (e.g., Obsidian, Joplin) */
+  isMultiFile?: boolean;
+
+  /** True if exporter supports archive output (zip/tar) */
+  supportsArchive?: boolean;
+
   /**
    * Export clippings to the target format.
    *

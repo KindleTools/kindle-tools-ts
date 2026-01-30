@@ -18,7 +18,7 @@ A robust TypeScript library to parse and process Amazon Kindle `My Clippings.txt
 
 👉 **Live Demo / Docs:** https://kindletools.github.io/kindle-tools-ts/
 
-> **v1.0 - Feature Complete.** This library is stable and production-ready. Only accepting bug fixes.
+> **v1.4 - Feature Complete.** This library is stable and production-ready. Only accepting bug fixes.
 
 ---
 
@@ -303,6 +303,9 @@ All exporters implement the same interface:
 interface Exporter {
   name: string;
   extension: string;
+  mimeType?: string;      // MIME type for Content-Type header
+  isMultiFile?: boolean;  // true for Obsidian, Joplin
+  supportsArchive?: boolean; // true if supports zip/tar
   export(clippings: Clipping[], options?: ExporterOptions): Promise<ExportResult>;
 }
 ```
@@ -326,14 +329,14 @@ interface ExporterOptions {
 
 #### Available Exporters
 
-| Exporter | Format | Output |
-|----------|--------|--------|
-| `JsonExporter` | JSON | Single file, optional grouping |
-| `CsvExporter` | CSV | Excel-compatible with BOM |
-| `MarkdownExporter` | Markdown | Single file with blockquotes |
-| `ObsidianExporter` | Obsidian MD | Multiple files with YAML frontmatter |
-| `JoplinExporter` | JEX | Importable Joplin archive |
-| `HtmlExporter` | HTML | Standalone page with dark mode |
+| Exporter | Format | mimeType | Multi-File |
+|----------|--------|----------|------------|
+| `JsonExporter` | JSON | `application/json` | ❌ |
+| `CsvExporter` | CSV | `text/csv` | ❌ |
+| `MarkdownExporter` | Markdown | `text/markdown` | ❌ |
+| `ObsidianExporter` | Obsidian MD | `text/markdown` | ✅ |
+| `JoplinExporter` | JEX | `application/x-jex` | ✅ |
+| `HtmlExporter` | HTML | `text/html` | ❌ |
 
 ### Importers
 

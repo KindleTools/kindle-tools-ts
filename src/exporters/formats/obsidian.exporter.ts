@@ -48,6 +48,9 @@ export interface ObsidianExporterOptions extends MultiFileExporterOptions {
 export class ObsidianExporter extends MultiFileExporter {
   readonly name = "obsidian";
   readonly extension = ".md";
+  readonly mimeType = "text/markdown";
+  readonly isMultiFile = true;
+  readonly supportsArchive = true;
 
   /** Default values for Obsidian-specific options */
   private static readonly DEFAULTS = {

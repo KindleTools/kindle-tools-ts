@@ -43,6 +43,9 @@ export type { JoplinExporterOptions } from "./types.js";
 export class JoplinExporter extends MultiFileExporter {
   readonly name = "joplin";
   readonly extension = ".jex";
+  readonly mimeType = "application/x-jex";
+  readonly isMultiFile = true;
+  readonly supportsArchive = true;
 
   // Ephemeral context for the current export operation (stateless pattern)
   private ctx: JoplinExportContext | null = null;

@@ -39,6 +39,9 @@ export interface HtmlExporterOptions extends ExporterOptionsParsed {
 export class HtmlExporter extends BaseExporter {
   readonly name = "html";
   readonly extension = ".html";
+  readonly mimeType = "text/html";
+  readonly isMultiFile = false;
+  readonly supportsArchive = false;
 
   /**
    * Export clippings to HTML.

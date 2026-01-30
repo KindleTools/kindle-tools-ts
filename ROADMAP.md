@@ -1,6 +1,6 @@
 # KindleToolsTS - Roadmap
 
-**Filosofía:** El proyecto está **feature complete** (v1.2). Solo se aceptan bug fixes y mejoras que aporten valor real.
+**Filosofía:** El proyecto está **feature complete** (v1.4). Solo se aceptan bug fixes y mejoras que aporten valor real.
 
 > **Arquitectura documentada en:** [ARCHITECTURE.md](ARCHITECTURE.md)
 
@@ -8,134 +8,26 @@
 
 ## Estado Actual
 
-**v1.3 Stable** - El proyecto está listo para producción con:
-- 842+ tests automatizados
+**v1.4 Stable** - El proyecto está listo para producción con:
+- 860+ tests automatizados
 - TypeScript strict mode
 - ESM + CJS dual build
 - 11 idiomas soportados
 - 6 formatos de exportación
+- Metadatos de formato en exportadores (`mimeType`, `isMultiFile`, `supportsArchive`)
+- `EncodingSchema` para tipado de encoding
 
 ---
 
-## ✅ Mejoras Implementadas (v1.3)
-
-### Preview Mode / Dry Run (GUI Support)
-
-**Estado:** ✅ Implementado
-
-Nueva función `previewProcessing()` que retorna exactamente qué operaciones se aplicarían:
-
-```typescript
-import { previewProcessing } from 'kindle-tools-ts';
-
-const preview = previewProcessing(clippings);
-console.log(`Duplicados: ${preview.duplicates.length}`);
-console.log(`Merges: ${preview.merges.length}`);
-console.log(`Links: ${preview.noteLinks.length}`);
-console.log(`Orphans: ${preview.orphanNotes.length}`);
-console.log(`Suspicious: ${preview.suspicious.length}`);
-```
-
-**Archivos:** `core/preview.ts`, `types/preview.ts`
-
----
-
-### Batch Processing con Callback de Progreso
-
-**Estado:** ✅ Implementado
-
-```typescript
-import { parseClippingsBatch } from 'kindle-tools-ts';
-
-await parseClippingsBatch(fileContents, {
-  onProgress: (current, total) => {
-    progressBar.value = (current / total) * 100;
-  }
-});
-```
-
-**Archivos:** `core/batch.ts`
-
----
-
-### Detailed Execution Report
-
-**Estado:** ✅ Implementado
-
-```typescript
-const result = processClippings(clippings, { generateReport: true });
-console.log(result.report?.duplicates);  // DuplicateGroup[]
-console.log(result.report?.merges);      // MergeEvent[]
-```
-
-**Archivos:** `core/processor.ts`, `types/report.ts`
-
----
-
-### Normalización de Autores
-
-**Estado:** ✅ Implementado
-
-Unifica variantes de nombres de autor ("J.K. Rowling", "Rowling, J.K.", "JK Rowling") bajo la forma canónica más frecuente:
-
-```typescript
-import { processClippings, detectAuthorVariants } from 'kindle-tools-ts';
-
-// Opción 1: Normalización automática en el procesamiento
-const result = processClippings(clippings, {
-  normalizeAuthors: true,  // Unifica variantes
-});
-console.log(`Autores normalizados: ${result.authorsNormalized}`);
-
-// Opción 2: Preview para GUI (antes de aplicar)
-const groups = detectAuthorVariants(clippings);
-// [{ canonical: "J.K. Rowling", variants: ["Rowling, J.K."], clippingCount: 15 }]
-```
-
-**Archivos:** `core/processing/author-normalizer.ts`, `processor.ts`
-
----
-
-### Validación de Clippings
-
-**Estado:** ✅ Implementado
-
-Validación detallada de clippings individuales para mostrar errores y warnings inline en GUIs:
-
-```typescript
-import { validateClipping, validateClippings } from 'kindle-tools-ts';
-
-// Validar un solo clipping
-const result = validateClipping(clipping);
-if (!result.valid) {
-  result.errors.forEach(e => console.error(`${e.field}: ${e.message}`));
-}
-result.warnings.forEach(w => console.warn(`${w.field}: ${w.message}`));
-
-// Validación por lotes
-const batch = validateClippings(clippings);
-console.log(`${batch.validCount}/${batch.total} válidos`);
-```
-
-**Archivos:** `core/validation.ts`
-
----
-
-## Mejoras Potenciales
+## Mejoras Pendientes
 
 Mejoras identificadas que podrían implementarse si hay demanda o necesidad.
-
-### ~~Normalización de Autores~~
-
-> **Estado:** ✅ Implementado en v1.3 — Ver sección [Mejoras Implementadas](#-mejoras-implementadas-v13)
-
----
 
 ### Control Granular de Metadatos (CSV/JSON)
 
 **Problema:** Actualmente el usuario solo puede elegir `includeRaw: true/false`, pero no tiene control fino sobre qué campos incluir en el export.
 
-**Propuesta:** Añadir opción `fields` en `ExporterOptions`:
+**Propuesta:**
 
 ```typescript
 const exporter = new CsvExporter();
@@ -150,39 +42,9 @@ await exporter.export(clippings, {
 
 ---
 
-### Mejorar Tipado de Opciones
+### ~~Mejorar Tipado de Opciones~~
 
-**Problema:** Algunas opciones podrían ser más específicas para mejor autocomplete.
-
-**Propuesta:**
-
-```typescript
-export interface ParserOptions {
-  encoding?: 'utf-8' | 'latin1' | 'ascii';  // Más específico que string
-  strictMode?: boolean;
-  ignoreEmpty?: boolean;
-  customDelimiter?: string;
-}
-
-export interface ExportOptions {
-  includeMetadata?: boolean;
-  groupBy?: 'book' | 'author' | 'date' | 'type';
-  sortBy?: 'date' | 'location' | 'book';
-  sortOrder?: 'asc' | 'desc';
-  template?: string;
-  fileNaming?: (clipping: Clipping) => string;
-}
-```
-
-**Beneficio:** Mejor DX con autocomplete más preciso.
-**Esfuerzo:** ~1-2 horas.
-**Archivos:** `core/types.ts`, `exporters/core/types.ts`
-
----
-
-### ~~Validación de Datos con Detalle~~
-
-> **Estado:** ✅ Implementado en v1.3 — Ver sección [Mejoras Implementadas](#-mejoras-implementadas-v13)
+> **Estado:** ✅ Implementado en v1.4 — Añadido `EncodingSchema` con union types.
 
 ---
 
@@ -262,25 +124,9 @@ export function exportWithTemplate(
 
 ---
 
-### Exportar Metadatos de Formato (Baja Prioridad)
+### ~~Exportar Metadatos de Formato~~
 
-**Problema:** Cada consumidor debe definir sus propios metadatos técnicos (mimeType, isMultiFile).
-
-**Propuesta:**
-
-```typescript
-export interface Exporter {
-  name: string
-  extension: string
-  mimeType?: string       // Nuevo
-  isMultiFile?: boolean   // Nuevo
-  export(...): Promise<ExportResult>
-}
-```
-
-**Workaround actual:** `FORMAT_REGISTRY` unificado en KindleHub.
-**Esfuerzo:** ~1 hora.
-**Archivos:** `exporters/core/types.ts`
+> **Estado:** ✅ Implementado en v1.4 — La interfaz `Exporter` ahora incluye `mimeType`, `isMultiFile`, `supportsArchive`.
 
 ---
 
@@ -346,4 +192,4 @@ Criterios para evaluar nuevas propuestas:
 
 ---
 
-*Actualizado: 2026-01-20*
+*Actualizado: 2026-01-30*

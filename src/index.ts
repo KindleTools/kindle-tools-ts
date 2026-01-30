@@ -87,10 +87,12 @@ export {
 // New Zod-inferred types from config schemas
 export type {
   ClippingTypeFilter,
+  Encoding,
   GeoLocation,
   ParseOptionsInput,
 } from "./schemas/config.schema.js";
 export {
+  EncodingSchema,
   GeoLocationSchema,
   ParseOptionsSchema,
   parseParseOptions,
