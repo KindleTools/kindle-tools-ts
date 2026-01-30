@@ -26,6 +26,12 @@ import { flagFuzzyDuplicates, flagSuspiciousHighlights } from "./processing/qual
 import { extractTagsFromLinkedNotes } from "./processing/tag-processor.js";
 
 export { mergeTags, removeDuplicates } from "./processing/deduplicator.js";
+export {
+  type DeduplicateCriteria,
+  deduplicateClippings,
+  type MergeStrategy,
+  mergeClippingSources,
+} from "./processing/duplicates.js";
 export { filterClippings, filterToHighlightsOnly } from "./processing/filter.js";
 export { linkNotesToHighlights } from "./processing/linker.js";
 export { smartMergeHighlights } from "./processing/merger.js";

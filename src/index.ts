@@ -25,7 +25,13 @@ export { previewProcessing } from "./core/preview.js";
 export type { AuthorVariantGroup } from "./core/processing/author-normalizer.js";
 export { detectAuthorVariants } from "./core/processing/author-normalizer.js";
 export type { ProcessResult } from "./core/processor.js";
-export { processClippings } from "./core/processor.js";
+export {
+  type DeduplicateCriteria,
+  deduplicateClippings,
+  type MergeStrategy,
+  mergeClippingSources,
+  processClippings,
+} from "./core/processor.js";
 export type {
   BatchValidationResult,
   ValidationError,

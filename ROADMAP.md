@@ -48,27 +48,19 @@ await exporter.export(clippings, {
 
 ---
 
-### Merge/Deduplicate con Estrategia
+### ~~Merge/Deduplicate con Estrategia~~
 
-**Problema:** Al importar múltiples archivos, hay diferentes estrategias de manejo de duplicados.
-
-**Propuesta:**
+> **Estado:** ✅ Implementado en v1.6 — Añadidas `mergeClippingSources()` y `deduplicateClippings()` con estrategias configurables.
 
 ```typescript
-export function mergeClippings(
-  sources: Clipping[][],
-  strategy: 'keep-first' | 'keep-last' | 'keep-all' = 'keep-last'
-): Clipping[]
+import { mergeClippingSources, deduplicateClippings } from 'kindle-tools-ts';
 
-export function deduplicateClippings(
-  clippings: Clipping[],
-  by: 'content' | 'location' | 'exact' = 'content'
-): Clipping[]
+// Combinar múltiples imports con estrategia
+const merged = mergeClippingSources([oldImport, newImport], 'keep-last');
+
+// Deduplicar con criterio flexible
+const deduped = deduplicateClippings(clippings, 'content');
 ```
-
-**Beneficio:** Flexibilidad en manejo de duplicados.
-**Esfuerzo:** ~2-3 horas.
-**Archivos:** `core/processing/duplicates.ts`
 
 ---
 

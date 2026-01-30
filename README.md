@@ -504,6 +504,69 @@ const result = await parseClippingsBatch(fileContents, {
 });
 ```
 
+### Merge Multiple Sources
+
+Combine clippings from multiple files with configurable duplicate handling:
+
+```typescript
+import { mergeClippingSources } from 'kindle-tools-ts';
+
+// From two different Kindle devices
+const oldKindle = await parseFile('./old-kindle.txt');
+const newKindle = await parseFile('./new-kindle.txt');
+
+// keep-last (default): newer entries win
+const result = mergeClippingSources(
+  [oldKindle.clippings, newKindle.clippings], 
+  'keep-last'
+);
+
+// keep-first: original entries preserved
+const result2 = mergeClippingSources(
+  [backup.clippings, current.clippings], 
+  'keep-first'
+);
+
+// keep-all: no dedup, just concatenate
+const all = mergeClippingSources([a.clippings, b.clippings], 'keep-all');
+
+console.log(`Merged ${result.clippings.length} clippings`);
+console.log(`Found ${result.duplicatesFound} duplicates`);
+```
+
+**Strategies:**
+| Strategy | Behavior |
+|----------|----------|
+| `keep-last` | Keep entry from last source (default) |
+| `keep-first` | Keep entry from first source |
+| `keep-all` | No dedup, concatenate all |
+
+### Flexible Deduplication
+
+Deduplicate with different matching criteria:
+
+```typescript
+import { deduplicateClippings } from 'kindle-tools-ts';
+
+// exact (default): title + location + content must match
+const exact = deduplicateClippings(clippings, 'exact');
+
+// content: same text = duplicate (ignores different locations)
+const byContent = deduplicateClippings(clippings, 'content');
+
+// location: same spot in book = duplicate (ignores content changes)
+const byLocation = deduplicateClippings(clippings, 'location');
+
+console.log(`Removed ${byContent.removedCount} duplicates`);
+```
+
+**Criteria:**
+| Criteria | Matches by |
+|----------|-----------|
+| `exact` | Title + location + content hash |
+| `content` | Content only (ignores location) |
+| `location` | Title + location only (ignores content) |
+
 ### Preview Processing
 
 Preview what operations will be applied before executing:
